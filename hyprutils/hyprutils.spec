@@ -1,5 +1,5 @@
 Name:           hyprutils
-Version:        0.14.0
+Version:        0.14.4
 Release:        %autorelease
 Summary:        Hyprland utilities library used across the ecosystem
 
@@ -13,6 +13,7 @@ ExcludeArch:    %{ix86}
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
 BuildRequires:  pkgconfig(pixman-1)
+BuildRequires:	gtest-devel
 
 %description
 %{summary}.
@@ -24,7 +25,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Development files for %{name}.
 
 %prep
-%autosetup -p1
+%autosetup
 
 %build
 %cmake
