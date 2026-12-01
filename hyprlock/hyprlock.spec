@@ -1,10 +1,13 @@
+%global sdbus_version 2.3.1
+
 Name:           hyprlock
-Version:        0.9.6
-Release:        %autorelease -b3
+Version:        0.9.7
+Release:        %autorelease
 Summary:        Hyprland's GPU-accelerated screen locking utility
 License:        BSD-3-Clause
 URL:            https://github.com/hyprwm/hyprlock
 Source:         %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
+Source:         https://github.com/Kistler-Group/sdbus-cpp/archive/v%{sdbus_version}/sdbus-%{sdbus_version}.tar.gz
 
 # https://fedoraproject.org/wiki/Changes/EncourageI686LeafRemoval
 ExcludeArch:    %{ix86}
@@ -24,20 +27,34 @@ BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(opengl)
 BuildRequires:  pkgconfig(pam)
 BuildRequires:  pkgconfig(pangocairo)
-BuildRequires:  pkgconfig(sdbus-c++)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-egl)
 BuildRequires:  pkgconfig(wayland-protocols)
 BuildRequires:  pkgconfig(xkbcommon)
 
+Provides:       bundled(sdbus-cpp) = %{sdbus_version}
+
 %description
 %{summary}.
 
 %prep
-%autosetup -p1
+%autosetup
+mkdir -p subprojects/sdbus-cpp
+tar -xf %{SOURCE1} -C subprojects/sdbus-cpp --strip=1
 
 %build
+pushd subprojects/sdbus-cpp
+%cmake \
+    -DCMAKE_INSTALL_PREFIX=%{_builddir}/sdbus \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DSDBUSCPP_BUILD_DOCS=OFF \
+    -DBUILD_SHARED_LIBS=OFF
+%cmake_build
+cmake --install %{_vpath_builddir}
+popd
+export PKG_CONFIG_PATH=%{_builddir}/sdbus/%{_lib}/pkgconfig
+
 %cmake -DCMAKE_BUILD_TYPE=Release
 %cmake_build
 
