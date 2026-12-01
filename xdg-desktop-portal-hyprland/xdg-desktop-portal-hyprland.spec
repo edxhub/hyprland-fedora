@@ -1,4 +1,7 @@
+%global sdbus_version 2.3.1
+
 Name:           xdg-desktop-portal-hyprland
+Epoch:          1
 Version:        1.5.0
 Release:        %autorelease
 Summary:        xdg-desktop-portal backend for hyprland
