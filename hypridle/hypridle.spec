@@ -29,7 +29,7 @@ BuildRequires:  pkgconfig(wayland-protocols)
 %{summary}.
 
 %prep
-%autosetup -p1
+%autosetup -p1 -a1
 
 %build
 pushd sdbus-cpp-%{sdbus_version}
