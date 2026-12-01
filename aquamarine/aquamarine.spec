@@ -1,5 +1,5 @@
 Name:           aquamarine
-Version:        0.14.0
+Version:        0.16.0
 Release:        %autorelease
 Summary:        A very light linux rendering backend library
 License:        BSD-3-Clause
@@ -36,7 +36,7 @@ Requires:       %{name}%{?_isa} = %{version}-%{release}
 Development files for %{name}.
 
 %prep
-%autosetup -p1
+%autosetup
 
 %build
 %cmake -DCMAKE_BUILD_TYPE=Release
@@ -49,7 +49,7 @@ Development files for %{name}.
 %license LICENSE
 %doc README.md
 %{_libdir}/lib%{name}.so.%{version}
-%{_libdir}/lib%{name}.so.13
+%{_libdir}/lib%{name}.so.15
 
 %files devel
 %{_includedir}/%{name}/
