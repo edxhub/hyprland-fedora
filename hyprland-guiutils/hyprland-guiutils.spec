@@ -1,6 +1,6 @@
 Name:           hyprland-guiutils
 Version:        0.2.2
-Release:        %autorelease -b2
+Release:        %autorelease
 Summary:        Hyprland Qt/qml utility apps
 License:        BSD-3-Clause
 URL:            https://github.com/hyprwm/%{name}
@@ -19,11 +19,13 @@ BuildRequires:  pkgconfig(libdrm)
 BuildRequires:  pkgconfig(pixman-1)
 BuildRequires:  pkgconfig(xkbcommon)
 
+Obsoletes: 	hyprland-qtutils <= 0.1.5
+
 %description
 %{summary}.
 
 %prep
-%autosetup -p1
+%autosetup
 
 %build
 %cmake
