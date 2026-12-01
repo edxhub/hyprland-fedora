@@ -1,11 +1,12 @@
 Name:           xdg-desktop-portal-hyprland
-Version:        1.4.0
+Version:        1.5.0
 Release:        %autorelease
 Summary:        xdg-desktop-portal backend for hyprland
 
 License:        BSD-3-Clause
 URL:            https://github.com/hyprwm/xdg-desktop-portal-hyprland
 Source:         %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
+Source:         https://github.com/Kistler-Group/sdbus-cpp/archive/v%{sdbus_version}/sdbus-%{sdbus_version}.tar.gz
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
@@ -14,13 +15,12 @@ BuildRequires:  systemd-rpm-macros
 BuildRequires:  pkgconfig(gbm)
 BuildRequires:  pkgconfig(hyprland-protocols)
 BuildRequires:  pkgconfig(hyprlang)
+BuildRequires:  pkgconfig(hyprtoolkit) >= 0.6.0
 BuildRequires:  pkgconfig(hyprutils)
 BuildRequires:  pkgconfig(hyprwayland-scanner)
 BuildRequires:  pkgconfig(libdrm)
 BuildRequires:  pkgconfig(libpipewire-0.3)
 BuildRequires:  pkgconfig(libsystemd)
-BuildRequires:  pkgconfig(Qt6Widgets)
-BuildRequires:  pkgconfig(sdbus-c++)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  pkgconfig(uuid)
 BuildRequires:  pkgconfig(wayland-client)
@@ -31,22 +31,22 @@ Requires:       dbus
 # required for Screenshot portal implementation
 Requires:       grim
 Recommends:     hyprpicker
+Recommends:     slurp
 Requires:       xdg-desktop-portal
-# required for hyprland-share-picker
-Requires:       slurp
-Requires:       qt6-qtwayland
 
 Enhances:       hyprland
 Supplements:    hyprland
 Supplements:    hyprland-git
 
+Provides:       bundled(sdbus-cpp) = %{sdbus_version}
 
 %description
 %{summary}.
 
 
 %prep
-%autosetup -p1
+%autosetup
+tar -xf %{SOURCE1} -C subprojects/sdbus-cpp --strip=1
 
 
 %build
