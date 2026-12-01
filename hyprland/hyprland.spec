@@ -31,6 +31,7 @@ BuildRequires: pkgconfig(hwdata)
 BuildRequires: pkgconfig(hyprcursor)
 BuildRequires: pkgconfig(hyprgraphics)
 BuildRequires: pkgconfig(hyprland-protocols) >= 0.8.0
+BuildRequires: pkgconfig(hyprlang) >= 0.6.7
 BuildRequires: pkgconfig(hyprutils)
 BuildRequires: pkgconfig(hyprwayland-scanner)
 BuildRequires: pkgconfig(hyprwire)
