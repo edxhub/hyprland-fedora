@@ -1,6 +1,6 @@
 Name:           hyprgraphics
-Version:        0.5.1
-Release:        %autorelease -b4
+Version:        0.7.0
+Release:        %autorelease
 Summary:        Hyprland graphics / resource utilities
 
 License:        BSD-3-Clause
@@ -12,23 +12,18 @@ ExcludeArch:    %{ix86}
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
-BuildRequires:  libglvnd-egl
-BuildRequires:  libglvnd-gles
 
 BuildRequires:  pkgconfig(cairo)
+BuildRequires:  pkgconfig(glesv2)
 BuildRequires:  pkgconfig(hyprutils)
 BuildRequires:  pkgconfig(libdrm)
-BuildRequires:  pkgconfig(opengl)
 BuildRequires:  pkgconfig(libjpeg)
-%if 0%{?fedora} >= 41
 BuildRequires:  pkgconfig(libjxl_cms)
 BuildRequires:  pkgconfig(libjxl_threads)
 BuildRequires:  pkgconfig(libjxl)
-%endif
 BuildRequires:  pkgconfig(libmagic)
 BuildRequires:  pkgconfig(libwebp)
 BuildRequires:  pkgconfig(pixman-1)
-BuildRequires:  pkgconfig(libglvnd)
 BuildRequires:  pkgconfig(libpng)
 BuildRequires:  pkgconfig(pangocairo)
 BuildRequires:  pkgconfig(libheif)
@@ -61,7 +56,7 @@ Development files for %{name}.
 %files
 %license LICENSE
 %doc README.md
-%{_libdir}/lib%{name}.so.4
+%{_libdir}/lib%{name}.so.6
 %{_libdir}/lib%{name}.so.%{version}
 
 %files devel
