@@ -26,8 +26,6 @@ env:
 jobs:
   build-ecosystem:
     runs-on: ubuntu-latest
-    container:
-      image: fedora:latest
     defaults:
       run:
         shell: bash
@@ -38,15 +36,14 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Installa copr-cli e git
-        run: dnf install -y copr-cli git
+      - name: Installa copr-cli
+        run: pipx install copr-cli
 
-      - name: Configura credenziali COPR e Git
+      - name: Configura credenziali COPR
         run: |
           mkdir -p ~/.config
           echo "${{ secrets.COPR_CONFIG }}" > ~/.config/copr
           chmod 600 ~/.config/copr
-          git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Calcola catena e avvia build su COPR
         run: |
