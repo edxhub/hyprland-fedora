@@ -1,6 +1,6 @@
-.PHONY: prepare goprep srpm aylurs-gtk-shell2.spec hyprmod.spec
+.PHONY: prepare goprep srpm aylurs-gtk-shell2.spec hyprmod.spec awww.spec
 
-specfile = $(notdir $(spec))
+specfile = $(notdir $(if $(suffix $(spec)),$(spec),$(spec).spec))
 
 prepare:
 	dnf install --nodocs -y rpm-build rpmdevtools
@@ -25,20 +25,19 @@ hyprmod.spec:
 	dnf install --nodocs -y python3-pip
 	bash update-wheels.sh
 
-# Pacchetti da compilare con rust
-cargoprep:
+# Pacchetto Rust awww
+awww.spec:
 	dnf install --nodocs -y cargo tar zstd
 	spectool -g ./$(specfile)
-	tar -xf $$(spectool -l ./$(specfile) | awk '/Source0:/ {print $$2}' | xargs basename)
-	cd $$(find . -maxdepth 1 -type d ! -name '.' ! -name '.copr' | head -n1) && \
-		cargo vendor vendor && \
-		tar -caf ../vendor.tar.zst vendor/
-	rm -rf $$(find . -maxdepth 1 -type d ! -name '.' ! -name '.copr')
+	tar -xf v*.tar.gz
+	cd awww && cargo vendor vendor && tar -caf ../vendor.tar.zst vendor/
+	rm -rf awww
 
-# Elenca qui i tuoi pacchetti Rust
-awww.spec: cargoprep
+# Fallback per tutti gli altri .spec standard
+%.spec:
+	@true
 
-# Target principale eseguito da Copr per tutti i pacchetti
+# Target principale eseguito da Copr
 srpm: prepare $(specfile)
 	spectool -g ./$(specfile)
 	rpmbuild -bs --define "_sourcedir ${PWD}" --define "_specdir ${PWD}" \
