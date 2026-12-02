@@ -1,8 +1,8 @@
 Name:           awww
 Version:        0.12.1
 Release:        %autorelease
-Summary:        An Answer to your Wayland Wallpaper Woes
-License:        GPL-3.0
+Summary:        Efficient animated wallpaper daemon for wayland, controlled at runtime
+License:        GPL-3.0-only AND (0BSD OR MIT OR Apache-2.0) AND Apache-2.0 AND (Apache-2.0 OR MIT) AND (Apache-2.0 WITH LLVM-exception) AND (Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT) AND BSD-2-Clause AND BSD-3-Clause AND MIT AND (MIT OR Apache-2.0) AND (MIT OR Apache-2.0 OR NCSA) AND (CC0-1.0 OR Apache-2.0) AND (MIT OR Apache-2.0 OR Zlib) AND (Unlicense OR MIT) AND Zlib
 
 URL:            https://codeberg.org/LGFae/%{name}
 Source:         %{url}/archive/v%{version}.tar.gz
@@ -13,6 +13,8 @@ BuildRequires:  pkgconfig(liblz4)
 BuildRequires:  pkgconfig(wayland-client)
 BuildRequires:  pkgconfig(wayland-protocols)
 BuildRequires:  scdoc
+
+Obsoletes: 	swww <= 0.11.2
 
 %global _description %{expand:
 %{summary}.}
@@ -37,6 +39,7 @@ install -Dpm755 target/release/%{name}-daemon %{buildroot}%{_bindir}/%{name}-dae
 install -Dpm644 completions/_%{name} %{buildroot}%{zsh_completions_dir}/_%{name}
 install -Dpm644 completions/%{name}.bash %{buildroot}%{bash_completions_dir}/%{name}
 install -Dpm644 completions/%{name}.fish %{buildroot}%{fish_completions_dir}/%{name}.fish
+install -Dpm644 completions/%{name}.elv %{buildroot}%{_datadir}/elvish/lib/completions/%{name}.elv
 install -Dpm644 ./doc/generated/*.1 -t %{buildroot}%{_mandir}/man1
 
 %files
@@ -51,6 +54,7 @@ install -Dpm644 ./doc/generated/*.1 -t %{buildroot}%{_mandir}/man1
 %{bash_completions_dir}/%{name}
 %{fish_completions_dir}/%{name}.fish
 %{zsh_completions_dir}/_%{name}
+%{_datadir}/elvish/lib/completions/%{name}.elv
 
 %changelog
 %autochangelog
