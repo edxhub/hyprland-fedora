@@ -18,10 +18,9 @@ on:
         default: ''
 
 permissions:
-  contents: write # Necessario per il commit vuoto che fa avanzare %autorelease nei rebuild a cascata
+  contents: write
 
 env:
-  # SOSTITUISCI CON IL TUO UTENTE/PROGETTO COPR
   COPR_PROJECT: "eddievs/hyprland"
 
 jobs:
@@ -29,27 +28,30 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: fedora:latest
+    defaults:
+      run:
+        shell: bash
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
-          fetch-depth: 0 # Fondamentale per far calcolare correttamente %autorelease
+          fetch-depth: 0
 
       - name: Installa copr-cli e git
         run: dnf install -y copr-cli git
 
-      - name: Configura credenziali COPR
+      - name: Configura credenziali COPR e Git
         run: |
           mkdir -p ~/.config
           echo "${{ secrets.COPR_CONFIG }}" > ~/.config/copr
           chmod 600 ~/.config/copr
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Calcola catena e avvia build su COPR
         run: |
           set -e
 
-          # 1. ORDINE ESATTO DEI 39 PACCHETTI
           PACKAGES=(
             "hyprland-protocols"
             "hyprwayland-scanner"
@@ -92,7 +94,6 @@ jobs:
             "nwg-look"
           )
 
-          # 2. GRAFO DELLE DIPENDENZE A CASCATA
           declare -A DEPENDENTS
           DEPENDENTS["hyprland-protocols"]="aquamarine hyprland xdg-desktop-portal-hyprland hyprlock hypridle hyprpaper hyprpicker hyprsunset hyprlauncher"
           DEPENDENTS["hyprwayland-scanner"]="aquamarine hyprland xdg-desktop-portal-hyprland hyprtoolkit hyprlock hypridle hyprpaper hyprpicker hyprsunset hyprlauncher"
@@ -111,14 +112,12 @@ jobs:
 
           declare -A TO_BUILD
 
-          # Rileva i file modificati nel push corrente
           if [[ "${{ github.event_name }}" == "push" ]] && [[ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]]; then
             CHANGED_FILES=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null || echo "")
           else
             CHANGED_FILES=""
           fi
 
-          # 3. INDIVIDUA I PACCHETTI MODIFICATI O RICHIESTI MANUALMENTE
           for PKG in "${PACKAGES[@]}"; do
             if [[ "${{ github.event.inputs.build_all }}" == "true" ]] || \
                [[ "${{ github.event.inputs.trigger_pkg }}" == "$PKG" ]] || \
@@ -127,7 +126,6 @@ jobs:
             fi
           done
 
-          # 4. PROPAGA LA COMPILAZIONE A CASCATA
           for PKG in "${PACKAGES[@]}"; do
             if [[ "${TO_BUILD[$PKG]}" == "1" ]]; then
               for DEP in ${DEPENDENTS[$PKG]}; do
@@ -136,7 +134,6 @@ jobs:
             fi
           done
 
-          # 5. SE AVVIATO MANUALMENTE (SENZA NUOVI COMMIT), CREA UN COMMIT VUOTO PER FAR AVANZARE %autorelease
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@://github.com"
@@ -144,8 +141,6 @@ jobs:
             git push origin HEAD:${{ github.ref_name }}
           fi
 
-
-          # 6. ESEGUI LE BUILD NELL'ORDINE TOPOLOGICO SU FEDORA 45 X86_64
           for PKG in "${PACKAGES[@]}"; do
             if [[ "${TO_BUILD[$PKG]}" == "1" ]]; then
               echo "=================================================="
