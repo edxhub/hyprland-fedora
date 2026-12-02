@@ -23,7 +23,7 @@ aylurs-gtk-shell2.spec:
 # Pacchetto Python hyprmod (scarica le wheel da PyPI e aggiorna lo spec)
 hyprmod.spec:
 	dnf install --nodocs -y python3-pip
-	bash nome_del_tuo_script_hyprmod.sh
+	bash update-wheels.sh
 
 # Target principale eseguito da Copr per tutti i pacchetti
 srpm: prepare $(specfile)
