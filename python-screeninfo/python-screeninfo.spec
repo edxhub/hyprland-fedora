@@ -9,7 +9,6 @@ Source:         %{url}/archive/%{version}/screeninfo-%{version}.tar.gz
 
 BuildArch:      noarch
 BuildRequires:  python3-devel
-BuildRequires:  python3-poetry-core
 BuildRequires:  %{py3_dist pytest}
 
 %global _description %{expand:
