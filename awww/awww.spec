@@ -6,7 +6,7 @@ License:        GPL-3.0-only AND (0BSD OR MIT OR Apache-2.0) AND Apache-2.0 AND 
 
 URL:            https://codeberg.org/LGFae/%{name}
 Source0:        %{url}/archive/v%{version}.tar.gz
-Source1:        vendor.tar.zst
+Source1:        %{name}-%{version}-vendor.tar.zst
 
 BuildRequires:  cargo-rpm-macros >= 24
 BuildRequires:  pkgconfig(dav1d)
