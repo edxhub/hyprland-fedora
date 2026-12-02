@@ -1,4 +1,4 @@
-.PHONY: prepare goprep srpm aylurs-gtk-shell2.spec hyprmod.spec awww.spec
+.PHONY: prepare goprep srpm hyprmod.spec awww.spec
 
 specfile = $(notdir $(if $(suffix $(spec)),$(spec),$(spec).spec))
 
@@ -14,13 +14,7 @@ goprep:
 # Pacchetti Go con vendor bundle tradizionale
 kitty.spec cliphist.spec nwg-look.spec: goprep
 
-# Pacchetto Go con go-vendor-tools
-aylurs-gtk-shell2.spec:
-	dnf install --nodocs -y golang git-core go-vendor-tools python3-specfile
-	spectool -g ./$(specfile)
-	go_vendor_archive create --config ./go-vendor-tools.toml ./$(specfile)
-
-# Pacchetto Python hyprmod (scarica le wheel da PyPI e aggiorna lo spec)
+# Pacchetto Python hyprmod
 hyprmod.spec:
 	dnf install --nodocs -y python3-pip
 	bash update-wheels.sh
