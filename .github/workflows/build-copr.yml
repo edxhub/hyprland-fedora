@@ -109,7 +109,7 @@ jobs:
           DEPENDENTS["python-screeninfo"]="waypaper"
 
           declare -A TO_BUILD
-          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
+          CHANGED_FILES=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null || echo "")
 
           # 3. INDIVIDUA I PACCHETTI MODIFICATI O RICHIESTI MANUALMENTE
           for PKG in "${PACKAGES[@]}"; do
