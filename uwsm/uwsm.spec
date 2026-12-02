@@ -1,5 +1,5 @@
 Name:           uwsm
-Version:        0.26.4
+Version:        0.27.2
 Release:        %autorelease
 Summary:        Universal Wayland Session Manager
 
@@ -34,7 +34,7 @@ For compositors this is an opportunity to offload Systemd integration and
 session/XDG autostart management in Systemd-managed environments.
 
 %prep
-%autosetup -p1
+%autosetup
 
 %build
 %meson -Duuctl=enabled -Dfumon=enabled -Duwsm-app=enabled
@@ -66,6 +66,8 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_bindir}/%{name}-terminal-service
 %{_bindir}/fumon
 %{_bindir}/uuctl
+%{_libexecdir}/%{name}/prepare-env.sh
+%{_libexecdir}/%{name}/signal-handler.sh
 %{_datadir}/%{name}/
 %{_datadir}/applications/uuctl.desktop
 %{_mandir}/man1/%{name}.1.*
@@ -73,12 +75,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %{_mandir}/man1/uuctl.1.*
 %{_mandir}/man1/uwsm-app.1.*
 %{_mandir}/man3/%{name}-plugins.3.*
+%{_userpresetdir}/80-fumon.preset
 %{_userunitdir}/fumon.service
 %{_userunitdir}/*-graphical.slice
 %{_userunitdir}/wayland-*.service
 %{_userunitdir}/wayland-*.target
-%{_libexecdir}/%{name}/*.sh
-/usr/lib/systemd/user-preset/80-fumon.preset
 
 %changelog
 %autochangelog
