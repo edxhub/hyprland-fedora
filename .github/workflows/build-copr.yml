@@ -32,7 +32,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0 # Fondamentale per far calcolare correttamente %autorelease
 
@@ -141,8 +141,9 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@://github.com"
             git commit --allow-empty -m "chore: bump autorelease for manual rebuild [skip ci]"
-            git push
+            git push origin HEAD:${{ github.ref_name }}
           fi
+
 
           # 6. ESEGUI LE BUILD NELL'ORDINE TOPOLOGICO SU FEDORA 45 X86_64
           for PKG in "${PACKAGES[@]}"; do
