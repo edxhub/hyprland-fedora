@@ -46,7 +46,7 @@ jobs:
           echo "${{ secrets.COPR_CONFIG }}" > ~/.config/copr
           chmod 600 ~/.config/copr
 
-      - name: Calcola catena e avvia build su COPR
+      - name: Calcola catena, aggiorna %autorelease a cascata e compila
         run: |
           set -e
 
@@ -108,6 +108,7 @@ jobs:
           DEPENDENTS["python-imageio-ffmpeg"]="waypaper"
           DEPENDENTS["python-screeninfo"]="waypaper"
 
+          declare -A DIRECTLY_MODIFIED
           declare -A TO_BUILD
 
           if [[ "${{ github.event_name }}" == "push" ]] && [[ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]]; then
@@ -116,14 +117,18 @@ jobs:
             CHANGED_FILES=""
           fi
 
+          # Individua i pacchetti modificati direttamente nel push
           for PKG in "${PACKAGES[@]}"; do
-            if [[ "${{ github.event.inputs.build_all }}" == "true" ]] || \
-               [[ "${{ github.event.inputs.trigger_pkg }}" == "$PKG" ]] || \
-               echo "$CHANGED_FILES" | grep -qE "(^|/)${PKG}(/|\.spec$)"; then
+            if echo "$CHANGED_FILES" | grep -qE "(^|/)${PKG}(/|\.spec$)"; then
+              DIRECTLY_MODIFIED["$PKG"]=1
+              TO_BUILD["$PKG"]=1
+            elif [[ "${{ github.event.inputs.build_all }}" == "true" ]] || \
+                 [[ "${{ github.event.inputs.trigger_pkg }}" == "$PKG" ]]; then
               TO_BUILD["$PKG"]=1
             fi
           done
 
+          # Propaga a cascata ai pacchetti dipendenti
           for PKG in "${PACKAGES[@]}"; do
             if [[ "${TO_BUILD[$PKG]}" == "1" ]]; then
               for DEP in ${DEPENDENTS[$PKG]}; do
@@ -132,10 +137,25 @@ jobs:
             fi
           done
 
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+          # Per i pacchetti ricostruiti a cascata (o manualmente) senza modifiche dirette,
+          # aggiorna un file .rebuild nella loro cartella così %autorelease avanza di +1
+          BUMPED_ANY=false
+          for PKG in "${PACKAGES[@]}"; do
+            if [[ "${TO_BUILD[$PKG]}" == "1" ]] && [[ "${DIRECTLY_MODIFIED[$PKG]}" != "1" ]]; then
+              SPEC_FILE=$(find . -maxdepth 3 -name "${PKG}.spec" | head -n 1)
+              if [[ -n "$SPEC_FILE" ]]; then
+                PKG_DIR=$(dirname "$SPEC_FILE")
+                date -u +"%Y-%m-%dT%H:%M:%SZ" > "${PKG_DIR}/.rebuild"
+                git add "${PKG_DIR}/.rebuild"
+                BUMPED_ANY=true
+              fi
+            fi
+          done
+
+          if [[ "$BUMPED_ANY" == "true" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@://github.com"
-            git commit --allow-empty -m "chore: bump autorelease for manual rebuild [skip ci]"
+            git commit -m "chore: trigger autorelease bump for cascade rebuild [skip ci]"
             git push origin HEAD:${{ github.ref_name }}
           fi
 
