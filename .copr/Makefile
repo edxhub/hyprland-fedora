@@ -25,6 +25,19 @@ hyprmod.spec:
 	dnf install --nodocs -y python3-pip
 	bash update-wheels.sh
 
+# Pacchetti da compilare con rust
+cargoprep:
+	dnf install --nodocs -y cargo tar zstd
+	spectool -g ./$(specfile)
+	tar -xf $$(spectool -l ./$(specfile) | awk '/Source0:/ {print $$2}' | xargs basename)
+	cd $$(find . -maxdepth 1 -type d ! -name '.' ! -name '.copr' | head -n1) && \
+		cargo vendor vendor && \
+		tar -caf ../vendor.tar.zst vendor/
+	rm -rf $$(find . -maxdepth 1 -type d ! -name '.' ! -name '.copr')
+
+# Elenca qui i tuoi pacchetti Rust
+awww.spec: cargoprep
+
 # Target principale eseguito da Copr per tutti i pacchetti
 srpm: prepare $(specfile)
 	spectool -g ./$(specfile)
