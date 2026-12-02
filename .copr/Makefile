@@ -1,4 +1,4 @@
-.PHONY: prepare goprep cargoprep srpm hyprmod.spec
+.PHONY: prepare goprep cargoprep srpm hyprmod.spec shader-slang.spec
 
 specfile = $(notdir $(if $(suffix $(spec)),$(spec),$(spec).spec))
 
@@ -28,12 +28,17 @@ cargoprep:
 kitty.spec cliphist.spec nwg-look.spec: goprep
 
 # Pacchetti Rust
-awww.spec hyprdim.spec matugen.spec: cargoprep
+awww.spec matugen.spec hyprdim.spec: cargoprep
 
 # Pacchetto Python hyprmod
 hyprmod.spec:
 	dnf install --nodocs -y python3-pip
 	bash update-wheels.sh
+
+# Pacchetto C++ shader-slang (clona repo + submodules)
+shader-slang.spec:
+	dnf install --nodocs -y git-core tar
+	bash fetch_source.sh $(specfile)
 
 # Fallback per tutti gli altri .spec standard
 %.spec:
