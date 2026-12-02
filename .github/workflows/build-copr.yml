@@ -1,0 +1,146 @@
+name: Build Hyprland Ecosystem on COPR
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'README.md'
+      - '.gitignore'
+  workflow_dispatch:
+    inputs:
+      build_all:
+        description: 'Compila TUTTI i 39 pacchetti in ordine'
+        type: boolean
+        default: false
+      trigger_pkg:
+        description: 'Simula aggiornamento di un pacchetto e compila la sua catena (es. hyprutils)'
+        type: string
+        default: ''
+
+env:
+  # SOSTITUISCI CON IL TUO UTENTE/PROGETTO COPR (es. mario/hyprland)
+  COPR_PROJECT: "TUO_UTENTE/TUO_PROGETTO"
+
+jobs:
+  build-ecosystem:
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Installa copr-cli e git
+        run: dnf install -y copr-cli git
+
+      - name: Configura credenziali COPR
+        run: |
+          mkdir -p ~/.config
+          echo "${{ secrets.COPR_CONFIG }}" > ~/.config/copr
+          chmod 600 ~/.config/copr
+
+      - name: Esegui build sequenziali a cascata
+        run: |
+          set -e
+
+          # 1. ORDINE ESATTO DEI 39 PACCHETTI
+          PACKAGES=(
+            "hyprland-protocols"
+            "hyprwayland-scanner"
+            "hyprutils"
+            "hyprgraphics"
+            "hyprlang"
+            "hyprcursor"
+            "aquamarine"
+            "hyprtoolkit"
+            "xdg-desktop-portal-hyprland"
+            "hyprwire"
+            "glaze"
+            "hyprland"
+            "hyprdim"
+            "hypridle"
+            "hyprland-guiutils"
+            "hyprland-qt-support"
+            "hyprlauncher"
+            "hyprlock"
+            "hyprmod"
+            "hyprpaper"
+            "hyprpicker"
+            "hyprpolkitagent"
+            "hyprpwcenter"
+            "hyprqt6engine"
+            "hyprshot"
+            "hyprshutdown"
+            "hyprsunset"
+            "hyprsysteminfo"
+            "uwsm"
+            "python-imageio-ffmpeg"
+            "python-screeninfo"
+            "awww"
+            "hellwal"
+            "waypaper"
+            "cliphist"
+            "matugen"
+            "shader-slang"
+            "kitty"
+            "nwg-look"
+          )
+
+          # 2. GRAFO DELLE DIPENDENZE A CASCATA
+          # Ogni voce elenca i pacchetti che dipendono direttamente da essa.
+          # La propagazione automatica estende poi la catena ai livelli successivi.
+          declare -A DEPENDENTS
+          DEPENDENTS["hyprland-protocols"]="aquamarine hyprland xdg-desktop-portal-hyprland hyprlock hypridle hyprpaper hyprpicker hyprsunset hyprlauncher"
+          DEPENDENTS["hyprwayland-scanner"]="aquamarine hyprland xdg-desktop-portal-hyprland hyprtoolkit hyprlock hypridle hyprpaper hyprpicker hyprsunset hyprlauncher"
+          DEPENDENTS["hyprutils"]="hyprgraphics hyprlang hyprcursor aquamarine hyprtoolkit hyprwire hyprland xdg-desktop-portal-hyprland hypridle hyprlock hyprpaper hyprpicker hyprpolkitagent hyprsunset hyprsysteminfo"
+          DEPENDENTS["hyprgraphics"]="hyprcursor hyprtoolkit hyprland hyprlock hyprpaper hyprpicker"
+          DEPENDENTS["hyprlang"]="hyprcursor hyprtoolkit hyprland xdg-desktop-portal-hyprland hypridle hyprland-qt-support hyprlock hyprpaper hyprsunset hyprsysteminfo"
+          DEPENDENTS["hyprcursor"]="hyprland hyprlock hyprpaper hyprpicker"
+          DEPENDENTS["aquamarine"]="hyprland"
+          DEPENDENTS["hyprtoolkit"]="hyprland-guiutils hyprlauncher hyprpwcenter hyprshutdown hyprsysteminfo"
+          DEPENDENTS["hyprwire"]="xdg-desktop-portal-hyprland hyprland"
+          DEPENDENTS["glaze"]="hyprland"
+          DEPENDENTS["hyprland"]="hyprdim hyprmod"
+          DEPENDENTS["hyprland-qt-support"]="hyprpolkitagent hyprqt6engine"
+          DEPENDENTS["python-imageio-ffmpeg"]="waypaper"
+          DEPENDENTS["python-screeninfo"]="waypaper"
+
+          declare -A TO_BUILD
+          CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
+
+          # 3. INDIVIDUA I PACCHETTI MODIFICATI O RICHIESTI MANUALMENTE
+          for PKG in "${PACKAGES[@]}"; do
+            if [[ "${{ github.event.inputs.build_all }}" == "true" ]] || \
+               [[ "${{ github.event.inputs.trigger_pkg }}" == "$PKG" ]] || \
+               echo "$CHANGED_FILES" | grep -qE "(^|/)${PKG}(/|\.spec$)"; then
+              TO_BUILD["$PKG"]=1
+            fi
+          done
+
+          # 4. PROPAGA LA COMPILAZIONE A CASCATA
+          for PKG in "${PACKAGES[@]}"; do
+            if [[ "${TO_BUILD[$PKG]}" == "1" ]]; then
+              for DEP in ${DEPENDENTS[$PKG]}; do
+                TO_BUILD["$DEP"]=1
+              done
+            fi
+          done
+
+          # 5. ESEGUI LE BUILD NELL'ORDINE TOPOLOGICO
+          for PKG in "${PACKAGES[@]}"; do
+            if [[ "${TO_BUILD[$PKG]}" == "1" ]]; then
+              echo "=================================================="
+              echo "🚀 Avvio build su COPR per: $PKG"
+              echo "=================================================="
+              
+              copr-cli build-package "$COPR_PROJECT" --name "$PKG"
+              
+              echo "⏳ Attendo 30 secondi per l'aggiornamento metadati COPR..."
+              sleep 30
+            else
+              echo "💤 $PKG non coinvolto, salto."
+            fi
+          done
