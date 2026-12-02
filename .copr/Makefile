@@ -28,7 +28,7 @@ cargoprep:
 kitty.spec cliphist.spec nwg-look.spec: goprep
 
 # Pacchetti Rust
-awww.spec matugen.spec: cargoprep
+awww.spec hyprdim.spec matugen.spec: cargoprep
 
 # Pacchetto Python hyprmod
 hyprmod.spec:
