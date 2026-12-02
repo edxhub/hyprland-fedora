@@ -1,5 +1,5 @@
 Name:           waypaper
-Version:        2.8
+Version:        2.9
 Release:        %autorelease
 Summary:        GUI wallpaper setter for Wayland
 
@@ -10,18 +10,12 @@ BuildArch:      noarch
 
 BuildRequires:  desktop-file-utils
 BuildRequires:  python3-devel
-BuildRequires:  python3-wheel
-BuildRequires:  python3-imageio
-BuildRequires:  python3-imageio
-BuildRequires:  python3-imageio-ffmpeg
-BuildRequires:  python3-platformdirs
-BuildRequires:  python3-screeninfo
 
-Recommends:     hyprpaper
+Recommends:     (awww or hyprpaper)
 
 %description
-GUI wallpaper setter for Wayland and Xorg window managers. It works as
-a frontend for popular wallpaper backends like swaybg, swww, wallutils and feh.
+GUI wallpaper setter for Wayland and Xorg window managers. It works as a frontend 
+for popular wallpaper backends like swaybg, awww, hyprpaper, wallutils and feh.
 
 %prep
 %autosetup -p1
@@ -34,7 +28,11 @@ a frontend for popular wallpaper backends like swaybg, swww, wallutils and feh.
 
 %install
 %pyproject_install
-%pyproject_save_files waypaper
+%pyproject_save_files %{name}
+
+# Move systemd unit file to standard location
+mkdir -p %{buildroot}%{_userunitdir}
+mv %{buildroot}%{_datadir}/systemd/user/%{name}d.service %{buildroot}%{_userunitdir}/
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
@@ -42,10 +40,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/*.desktop
 %files -f %{pyproject_files}
 %license LICENSE
 %doc README.md
-%{_bindir}/waypaper
-%{_datadir}/applications/waypaper.desktop
-%{_datadir}/icons/hicolor/scalable/apps/waypaper.svg
-%{_datadir}/man/man1/waypaper.1.*
+%{_bindir}/%{name}
+%{_bindir}/%{name}d
+%{_datadir}/applications/%{name}.desktop
+%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
+%{_datadir}/man/man1/%{name}.1.*
+%{_userunitdir}/%{name}d.service
 
 %changelog
 %autochangelog
