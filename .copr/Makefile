@@ -1,4 +1,4 @@
-.PHONY: prepare goprep srpm hyprmod.spec awww.spec
+.PHONY: prepare goprep cargoprep srpm hyprmod.spec
 
 specfile = $(notdir $(if $(suffix $(spec)),$(spec),$(spec).spec))
 
@@ -11,21 +11,29 @@ goprep:
 	go env -w GOSUMDB=sum.golang.org
 	bash bundle_go_deps_for_rpm.sh $(specfile)
 
-# Pacchetti Go con vendor bundle tradizionale
+cargoprep:
+	dnf install --nodocs -y cargo tar zstd
+	spectool -g ./$(specfile)
+	$(eval PKG_NAME := $(shell rpmspec -q --srpm --qf "%{name}" ./$(specfile)))
+	$(eval PKG_VER := $(shell rpmspec -q --srpm --qf "%{version}" ./$(specfile)))
+	$(eval SRC0 := $(shell spectool -l ./$(specfile) | awk '/Source0:/ {print $$2}' | xargs basename))
+	TMPDIR=$$(mktemp -d) && \
+		tar -xf $(SRC0) -C $$TMPDIR && \
+		cd $$TMPDIR/* && \
+		cargo vendor vendor && \
+		tar -caf $(CURDIR)/$(PKG_NAME)-$(PKG_VER)-vendor.tar.zst vendor/ && \
+		rm -rf $$TMPDIR
+
+# Pacchetti Go
 kitty.spec cliphist.spec nwg-look.spec: goprep
+
+# Pacchetti Rust
+awww.spec matugen.spec: cargoprep
 
 # Pacchetto Python hyprmod
 hyprmod.spec:
 	dnf install --nodocs -y python3-pip
 	bash update-wheels.sh
-
-# Pacchetto Rust awww
-awww.spec:
-	dnf install --nodocs -y cargo tar zstd
-	spectool -g ./$(specfile)
-	tar -xf v*.tar.gz
-	cd awww && cargo vendor vendor && tar -caf ../vendor.tar.zst vendor/
-	rm -rf awww
 
 # Fallback per tutti gli altri .spec standard
 %.spec:
