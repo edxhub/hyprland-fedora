@@ -1,6 +1,6 @@
 Name:           hyprshutdown
-Version:        0.1.1
-Release:        %autorelease -b4
+Version:        0.1.2
+Release:        %autorelease
 Summary:        A graceful shutdown utility for Hyprland
 License:        BSD-3-Clause
 URL:            https://github.com/hyprwm/%{name}
@@ -11,18 +11,24 @@ ExcludeArch:    %{ix86}
 
 BuildRequires:  cmake
 BuildRequires:  gcc-c++
-BuildRequires: glaze-static
+BuildRequires:  glaze-devel
 
-BuildRequires:  pkgconfig(hyprtoolkit)
-BuildRequires:  pkgconfig(hyprutils)
-BuildRequires:  pkgconfig(libdrm)
-BuildRequires:  pkgconfig(pixman-1)
+BuildRequires: 	pkgconfig(hyprlang)
+BuildRequires: 	pkgconfig(hyprutils)
+BuildRequires: 	pkgconfig(hyprtoolkit)
+BuildRequires: 	pkgconfig(libdrm)
+BuildRequires: 	pkgconfig(pixman-1)
+BuildRequires: 	pkgconfig(wayland-client)
+BuildRequires: 	systemd-devel
+
+Requires:	(hyprland or hyprland-git)
+Requires:	systemd
 
 %description
-%{summary}.
+hyprshutdown is a graceful shutdown/logout utility for Hyprland, which prevents apps from crashing / dying unexpectedly.
 
 %prep
-%autosetup -p1
+%autosetup
 
 %build
 %cmake
