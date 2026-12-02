@@ -19,7 +19,7 @@ on:
 
 env:
   # SOSTITUISCI CON IL TUO UTENTE/PROGETTO COPR (es. mario/hyprland)
-  COPR_PROJECT: "TUO_UTENTE/TUO_PROGETTO"
+  COPR_PROJECT: "eddievs/hyprland"
 
 jobs:
   build-ecosystem:
