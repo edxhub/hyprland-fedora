@@ -1,6 +1,6 @@
 Name:           waypaper
 Version:        2.9
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        GUI wallpaper setter for Wayland
 
 License:        GPL-3.0-or-later

@@ -1,6 +1,6 @@
 Name:           hyprshutdown
 Version:        0.1.2
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        A graceful shutdown utility for Hyprland
 License:        BSD-3-Clause
 URL:            https://github.com/hyprwm/%{name}

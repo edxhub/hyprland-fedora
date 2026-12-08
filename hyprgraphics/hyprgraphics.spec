@@ -1,6 +1,6 @@
 Name:           hyprgraphics
 Version:        0.8.0
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Hyprland graphics / resource utilities
 
 License:        BSD-3-Clause

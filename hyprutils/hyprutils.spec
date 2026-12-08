@@ -1,6 +1,6 @@
 Name:           hyprutils
 Version:        0.14.4
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Hyprland utilities library used across the ecosystem
 
 License:        BSD-3-Clause

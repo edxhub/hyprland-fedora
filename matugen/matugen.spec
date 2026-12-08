@@ -4,7 +4,7 @@
 
 Name:           matugen
 Version:        4.2.0
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        A material you color generation tool with templates
 License:        GPL-2.0-only
 

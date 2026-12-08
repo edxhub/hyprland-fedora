@@ -2,7 +2,7 @@
 
 Name:           glaze
 Version:        8.4.0
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Extremely fast, in memory, JSON and interface library
 
 License:        MIT

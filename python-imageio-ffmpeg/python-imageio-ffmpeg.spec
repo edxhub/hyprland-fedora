@@ -1,6 +1,6 @@
 Name:           python-imageio-ffmpeg
 Version:        0.6.0
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        FFMPEG wrapper for Python
 
 License:        BSD-2-Clause

@@ -1,6 +1,6 @@
 Name:           hellwal
 Version:        1.0.7
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Pywal-like color palette generator, but faster and in C
 
 License:        MIT

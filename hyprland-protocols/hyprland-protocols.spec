@@ -1,6 +1,6 @@
 Name:           hyprland-protocols
 Version:        0.8.0
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Wayland protocol extensions for Hyprland
 BuildArch:      noarch
 

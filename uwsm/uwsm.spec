@@ -1,6 +1,6 @@
 Name:           uwsm
 Version:        0.27.2
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Universal Wayland Session Manager
 
 License:        MIT

@@ -4,7 +4,7 @@
 
 Name:           shader-slang
 Version:        2026.23
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Shading language that makes it easier to build and maintain large shader codebases
 
 License:        Apache-2.0 WITH LLVM-exception

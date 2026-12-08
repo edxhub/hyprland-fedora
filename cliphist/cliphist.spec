@@ -17,7 +17,7 @@ Wayland clipboard manager with support for multimedia.}
 %global godocs          CHANGELOG.md version.txt readme.md
 
 Name:           cliphist
-Release:        %autorelease -b2
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Wayland clipboard manager with support for multimedia
 
 License:        GPL-3.0-only

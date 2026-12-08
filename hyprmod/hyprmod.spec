@@ -1,6 +1,6 @@
 Name:           hyprmod
 Version:        0.6.0
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Native GTK4/libadwaita settings app for Hyprland
 
 License:        GPL-3.0-or-later

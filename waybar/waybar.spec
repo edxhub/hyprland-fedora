@@ -1,6 +1,6 @@
 Name:           waybar
 Version:        0.15.0
-Release:        %autorelease
+Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
 Summary:        Highly customizable Wayland bar for Sway and Wlroots based compositors, with workspaces support for Hyprland
 License:        MIT
 URL:            https://github.com/Alexays/Waybar
