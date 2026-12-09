@@ -1,6 +1,6 @@
 Name:           hyprpolkitagent
 Version:        0.2.0
-Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
+Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        A simple polkit authentication agent for Hyprland
 License:        BSD-3-Clause
 URL:            https://github.com/hyprwm/hyprpolkitagent

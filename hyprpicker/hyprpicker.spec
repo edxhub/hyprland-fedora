@@ -1,6 +1,6 @@
 Name:           hyprpicker
 Version:        0.4.8
-Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
+Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        A wlroots-compatible Wayland color picker
 # LICENSE: BSD-3-Clause
 # protocols/wlr-layer-shell-unstable-v1.xml: HPND-sell-variant

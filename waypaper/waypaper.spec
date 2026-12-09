@@ -1,6 +1,6 @@
 Name:           waypaper
 Version:        2.9
-Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
+Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        GUI wallpaper setter for Wayland
 
 License:        GPL-3.0-or-later

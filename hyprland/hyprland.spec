@@ -1,6 +1,6 @@
 Name:           hyprland
 Version:        0.57.2
-Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
+Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        Dynamic tiling Wayland compositor that doesn't sacrifice on its looks
 
 # hyprland: BSD-3-Clause

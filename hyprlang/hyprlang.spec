@@ -1,6 +1,6 @@
 Name:           hyprlang
 Version:        0.6.8
-Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
+Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        The official implementation library for the hypr config language
 
 License:        LGPL-3.0-only

@@ -2,7 +2,7 @@
 
 Name:           glaze
 Version:        8.4.0
-Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
+Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        Extremely fast, in memory, JSON and interface library
 
 License:        MIT

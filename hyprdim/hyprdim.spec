@@ -5,7 +5,7 @@
 
 Name:           hyprdim
 Version:        3.0.1
-Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
+Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        Automatically dim windows in Hyprland when switching between them
 # 0BSD OR MIT OR Apache-2.0
 # Apache-2.0 OR BSL-1.0

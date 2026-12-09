@@ -19,7 +19,7 @@ GTK3 settings editor adapted to work in the wlroots environment.}
 %global godocs          README.md
 
 Name:           nwg-look
-Release:        {{{ git rev-list --count HEAD -- . }}}%{?dist}
+Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        GTK3 settings editor adapted to work in the wlroots environment
 
 License:        MIT
