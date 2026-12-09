@@ -1,7 +1,7 @@
 %global sdbus_version 2.3.1
 
 Name:           hyprlock
-Version:        0.9.7
+Version:        0.9.8
 Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        Hyprland's GPU-accelerated screen locking utility
 License:        BSD-3-Clause
