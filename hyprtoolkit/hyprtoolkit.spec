@@ -1,5 +1,5 @@
 Name:           hyprtoolkit
-Version:        0.8.0
+Version:        0.9.0
 Release:        %(echo $(( $(git rev-list --count $(git log -n 1 -S "Version:" --pretty=format:%H -- *.spec 2>/dev/null)..HEAD -- . 2>/dev/null || echo 0) + 1 )))%{?dist}
 Summary:        A modern C++ Wayland-native GUI toolkit
 
@@ -59,7 +59,7 @@ Development files for %{name}.
 %license LICENSE
 %doc README.md
 %{_libdir}/lib%{name}.so.%{version}
-%{_libdir}/lib%{name}.so.8
+%{_libdir}/lib%{name}.so.9
 
 %files devel
 %{_includedir}/%{name}/

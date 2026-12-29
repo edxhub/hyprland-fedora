@@ -67,3 +67,5 @@ Development files for %{name}.
 
 %changelog
 %autochangelog
+
+# Trigger build
